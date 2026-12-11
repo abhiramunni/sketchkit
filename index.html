@@ -413,3 +413,59 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toa
 if(state.drills.day!==todayKey()){state.drills={day:todayKey(),done:[]};save()}
 function dailyPromptIdx(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return n%PROMPTS.length}
 function curPromptIdx(){return (state.promptDay===todayKey()&&state.promptIdx!=null)?state.promptIdx:dailyPromptIdx()}
+function streak(){var s=0,k=todayKey();if(!state.log[k])k=addDays(k,-1);while(state.log[k]>0){s++;k=addDays(k,-1)}return s}
+function totalMins(){return Object.keys(state.log).reduce(function(a,k){return a+(state.log[k]||0)},0)}
+</script>
+<script>
+"use strict";
+var catFilter="All",gFilter="all";
+function renderStats(){
+ $("#stStreak").textContent=streak();
+ $("#stSaved").textContent=state.gallery.length;
+ $("#stMins").textContent=totalMins();
+ $("#stPrompts").textContent=state.donePrompts.length;
+}
+function renderPrompt(){
+ var i=curPromptIdx(),p=PROMPTS[i];
+ $("#promptDate").textContent="Today · "+fmtDate(todayKey());
+ $("#promptText").textContent=p[0];
+ $("#promptHint").textContent=p[4];
+ $("#promptCat").textContent=p[1];
+ $("#promptLevel").textContent=p[2]+" level";
+ $("#promptTime").textContent="About "+p[3];
+ $("#donePromptBtn").textContent=state.donePrompts.indexOf(i)>=0?"Done — tap to undo":"Mark done";
+ $("#padTitle").placeholder="Title — e.g. "+p[0].slice(0,34)+"…";
+ renderDeck();
+}
+function renderDeck(){
+ var cats=["All","Objects","People","Places","Nature","Animals"];
+ $("#catChips").innerHTML=cats.map(function(c){return '<button class="chip'+(c===catFilter?" on":"")+'" data-cat="'+c+'">'+c+"</button>"}).join("");
+ var shown=PROMPTS.map(function(p,i){return[p,i]}).filter(function(x){return catFilter==="All"||x[0][1]===catFilter}).slice(0,9);
+ $("#deck").innerHTML=shown.map(function(x){
+  var done=state.donePrompts.indexOf(x[1])>=0;
+  return '<button class="promptCard'+(done?" done":"")+'" data-prompt="'+x[1]+'"><span>'+x[0][1]+" · "+x[0][3]+"</span><b>"+esc(x[0][0])+"</b></button>";
+ }).join("");
+}
+function renderDrills(){
+ $("#drillGrid").innerHTML=DRILLS.map(function(d,i){
+  var done=state.drills.done.indexOf(i)>=0;
+  return '<article class="card drill'+(done?" done":"")+'"><div class="num">'+(i+1)+'</div><h3>'+esc(d[0])+'</h3><p class="helper">'+esc(d[1])+'</p><button class="btn small '+(done?"ghost":"gold")+'" data-drill="'+i+'" style="margin-top:14px">'+(done?"Done today — undo":"Mark drill done")+"</button></article>";
+ }).join("");
+ var n=state.drills.done.length;
+ $("#drillCount").textContent=n+" of 6";
+ $("#drillRing").style.strokeDashoffset=String(195-(195*n/6));
+}
+function renderLessons(){
+ $("#lessonGrid").innerHTML=LESSONS.map(function(l,i){
+  var done=state.lessonsDone.indexOf(i)>=0;
+  return '<article class="card lesson" data-lesson="'+i+'"><button class="head" data-lhead="'+i+'"><span class="n">'+(i+1)+'</span><span><b class="serif" style="font-size:19px">'+esc(l[0])+'</b><span class="helper" style="display:block">'+(done?"Completed — nice work":"Tap to open the lesson")+'</span></span><span class="tick pill">'+(done?"Done":"Open")+'</span></button><div class="body"><p>'+esc(l[1])+'</p><p style="margin-top:10px"><b style="color:var(--rust)">'+esc(l[2])+'</b></p><button class="btn small '+(done?"ghost":"gold")+'" data-ldone="'+i+'" style="margin-top:12px">'+(done?"Mark not done":"I practised this")+"</button></div></article>";
+ }).join("");
+ $("#lessonNote").textContent=state.lessonsDone.length+" of 8 lessons practised. One lesson a week is plenty — the drills keep your hand warm between them.";
+}
+function renderGallery(){
+ var items=state.gallery.filter(function(g){return gFilter==="all"||g.star});
+ $("#galleryGrid").innerHTML=items.map(function(g){
+  return '<article class="card gItem"><img src="'+g.img+'" alt="Sketch: '+esc(g.title)+'"><div class="gMeta"><b>'+esc(g.title)+'</b><span>'+fmtDate(g.date)+(g.prompt?" · "+esc(g.prompt):"")+'</span><div class="gBtns"><button class="chip" data-gstar="'+g.id+'">'+(g.star?"Starred":"Star it")+'</button><button class="chip" data-gdl="'+g.id+'">Download</button><button class="chip" data-gdel="'+g.id+'">Delete</button></div></div></article>';
+ }).join("");
+ $("#galleryEmpty").style.display=items.length?"none":"block";
+}
