@@ -374,3 +374,42 @@ var LESSONS=[
 ["Perspective without fear","Parallel lines meet at a vanishing point on the horizon. One point is enough for most streets and rooms. Keep verticals vertical and the drawing already looks honest.","Try: a road with lamp posts shrinking away."],
 ["Faces, simply","Eyes sit halfway down the head — lower than everyone thinks. The face divides into thirds: hairline to brow, brow to nose, nose to chin. Place landmarks before features.","Try: three heads, landmarks only."],
 ["Hands without tears","A hand is a mitten with sausages attached. Draw the mitten shape first, then fingers as tapered tubes, then knuckle bumps. Hide one finger behind another when stuck — artists have always cheated.","Try: your hand in three poses, mitten first."],
+["Ink confidence","Ink forces commitment: no eraser, every line counts. Start with a light pencil ghost, ink the lines you believe in, and let small mistakes become texture.","Try: ink over yesterday's pencil sketch."],
+["Finish and keep","A sketch is finished when you stop, not when it is perfect. Date every page, keep every page. In three months, page one will make you smile — that gap is your progress report.","Try: sign and date today's page."]
+];
+var GUIDES=[
+["Which pencil for what","HB is your everyday pencil. 2B–4B go darker and softer for shading. H pencils stay pale for first ghost lines you will ink over. One HB and one 4B cover almost everything."],
+["The 10-minute rule","Set a timer and stop when it rings, mid-line if needed. Short daily pages build the eye faster than rare marathon sessions, and they never feel like homework."],
+["Draw from life first","Photos flatten the world; life teaches depth. Sketch real cups, real streets, real hands. Use photos later for things you cannot sit in front of, like elephants."],
+["Shading that works","Shade in one direction, following the form. Keep the lightest light pure paper white — once you grey it, nothing can glow. Darkest darks go last, sparingly."],
+["When it looks wrong","Flip the page or hold it to a mirror. Errors jump out instantly. Then fix the biggest shape first — small details are almost never the real problem."],
+["Your first kit, under Rs 300","One sketchbook with thick paper, an HB and a 4B pencil, a kneaded eraser, and one fineliner pen. That is a complete studio. Fancy tools can wait until the habit is real."]
+];
+var COLORS=["#2b1a10","#8f3a1e","#b4532a","#c98f2d","#5c4633","#7a5c2e","#40513b","#33415c"];
+function seedSVG(kind){
+ var paths={
+ cup:'<path d="M70 90 h90 v40 a45 35 0 0 1 -90 0 z M160 100 q35 5 0 35 M60 165 h120 M95 70 q8 -14 0 -26 M125 70 q8 -14 0 -26"/>',
+ leaf:'<path d="M120 30 C60 80 60 150 120 185 C180 150 180 80 120 30 M120 45 V180 M120 90 L85 70 M120 90 L155 70 M120 130 L88 112 M120 130 L152 112"/>',
+ house:'<path d="M50 170 V95 L120 45 L190 95 V170 M50 170 H190 M100 170 V125 h40 v45 M70 105 h25 v25 H70 z M150 105 h25 v25 h-25 z M205 170 q10 -45 30 -55 M235 115 q-25 5 -30 25"/>'
+ };
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 240 200"><rect width="240" height="200" fill="#fffdf7"/><g fill="none" stroke="#5c4633" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</g></svg>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
+}
+function seedState(){
+ var t=todayKey();
+ var log={};log[addDays(t,-5)]=10;log[addDays(t,-4)]=15;log[addDays(t,-3)]=10;log[addDays(t,-2)]=20;log[addDays(t,-1)]=10;
+ return {v:1,seeded:true,promptIdx:null,promptDay:null,donePrompts:[2,5],drills:{day:t,done:[0,3]},lessonsDone:[0,1],
+ gallery:[
+  {id:"s1",title:"Morning filter coffee",prompt:PROMPTS[0][0],date:addDays(t,-4),img:seedSVG("cup"),star:true,seed:true},
+  {id:"s2",title:"Banana leaf study",prompt:PROMPTS[4][0],date:addDays(t,-2),img:seedSVG("leaf"),star:false,seed:true},
+  {id:"s3",title:"Grandmother's house",prompt:PROMPTS[23][0],date:addDays(t,-1),img:seedSVG("house"),star:true,seed:true}],
+ log:log,seen:false};
+}
+var KEY="sketchkit-v1";
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||null}catch(e){state=null}
+if(!state||state.v!==1){state=seedState();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Storage is full — delete a gallery sketch to save more.")}}
+if(state.drills.day!==todayKey()){state.drills={day:todayKey(),done:[]};save()}
+function dailyPromptIdx(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return n%PROMPTS.length}
+function curPromptIdx(){return (state.promptDay===todayKey()&&state.promptIdx!=null)?state.promptIdx:dailyPromptIdx()}
