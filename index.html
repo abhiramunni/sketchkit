@@ -143,3 +143,52 @@ input[type=range]{width:100%;accent-color:var(--terra)}
 .stepper button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
 .stepper b{font-family:Fraunces,serif;font-size:32px;min-width:110px;text-align:center}
 .logRows{margin-top:14px;display:flex;flex-direction:column}
+.logRow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.photoBand{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+.photoBand img{width:100%;height:340px;object-fit:cover;display:block;animation:kenburns 20s ease-in-out infinite alternate}
+.photoBand .cap{position:absolute;inset:auto 0 0 0;padding:44px 30px 24px;background:linear-gradient(transparent,rgba(29,16,7,.82));color:#f7e8cf}
+.photoBand .cap h3{font-size:30px}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide{padding:22px}
+.guide h3{font-size:20px;margin-bottom:8px}
+.guide p{color:var(--ink2);font-size:14.5px}
+footer{border-top:1px solid var(--line);padding:34px 0 48px;margin-top:30px;color:var(--ink2);font-size:14px}
+.footRow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+/* coach + toast */
+#coach{position:fixed;inset:0;z-index:80;background:rgba(29,16,7,.55);display:none;align-items:flex-end;justify-content:center;padding:20px}
+#coach.show{display:flex}
+.coachCard{background:var(--card);border-radius:24px;max-width:520px;width:100%;padding:28px;box-shadow:var(--shadow);animation:rise .5s}
+.coachCard h3{font-size:26px;margin:8px 0}
+.dots{display:flex;gap:7px;margin:16px 0}
+.dots i{width:26px;height:6px;border-radius:99px;background:var(--paper2)}
+.dots i.on{background:var(--terra)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#ffe9c4;padding:13px 22px;border-radius:999px;font-weight:600;z-index:85;transition:.4s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){.hero,.spread,.padWrap,.logGrid,.lessons{grid-template-columns:1fr}.grid3,.guides{grid-template-columns:1fr 1fr}.page.left{border-right:0;border-bottom:2px dashed var(--line)}.toolbar{position:static}.stats{grid-template-columns:1fr 1fr}.nav nav{display:none}}
+@media(max-width:560px){.grid3,.guides{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+<svg class="line" viewBox="0 0 420 90" fill="none" aria-hidden="true"><path d="M10 70 C80 10,150 85,210 40 S340 5,410 55" stroke="#e8a33d" stroke-width="3" stroke-linecap="round"/><path d="M30 82 C120 40,260 88,395 30" stroke="#b4532a" stroke-width="2" stroke-linecap="round"/></svg>
+<h1 id="introTitle">SketchKit</h1>
+<p>One small drawing a day beats one perfect drawing a year.</p>
+<div id="introBar"><i></i></div>
+<small>Tap anywhere to skip</small>
+</div>
+
+<header><div class="wrap nav">
+<a class="logo" href="#top"><span class="logoMark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 3l4 4L8 20l-5 1 1-5L17 3z"/></svg></span>SketchKit</a>
+<nav><a href="#today">Today</a><a href="#padSection">Sketch pad</a><a href="#drills">Drills</a><a href="#lessons">Lessons</a><a href="#gallery">Gallery</a><a href="#log">Practice log</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+<div class="hero">
+<div>
+<div class="eyebrow">Your daily drawing studio</div>
+<h1>Draw something <em>small</em> every single day.</h1>
+<p class="lede">One honest prompt, a real sketch pad, five-minute drills and a gallery that fills up. No talent required — only a pencil, or your finger on this page.</p>
+<div class="heroBtns"><a href="#padSection"><button class="btn gold">Start today's sketch</button></a><a href="#today"><button class="btn ghost">See today's prompt</button></a></div>
+<div class="stats">
+<div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
