@@ -602,3 +602,57 @@ $("#timerBtn").addEventListener("click",function(){
   if(timerLeft<=0){stopTimer();timerLeft=0;showTimer();$("#timerNote").textContent="Time. Pencils down — save this page exactly as it is.";toast("Timer done. Save the page as it is.");timerLeft=timerMins*60;setTimeout(showTimer,4000)}
  },1000);
 });
+$("#timerReset").addEventListener("click",function(){stopTimer();timerLeft=timerMins*60;showTimer();$("#timerNote").textContent="Timer reset to "+timerMins+" minutes."});
+
+/* ---- global clicks ---- */
+document.addEventListener("click",function(e){
+ var t=e.target;
+ var chip=t.closest?t.closest("[data-cat]"):null;
+ if(chip){catFilter=chip.getAttribute("data-cat");renderDeck();return}
+ var pc=t.closest?t.closest("[data-prompt]"):null;
+ if(pc){state.promptIdx=+pc.getAttribute("data-prompt");state.promptDay=todayKey();save();renderPrompt();toast("Prompt set. Now draw it before you think too much.");return}
+ var dr=t.closest?t.closest("[data-drill]"):null;
+ if(dr){var di=+dr.getAttribute("data-drill"),ix=state.drills.done.indexOf(di);
+  if(ix>=0)state.drills.done.splice(ix,1);else state.drills.done.push(di);
+  save();renderDrills();if(ix<0)toast("Drill done. Your hand is warmer already.");return}
+ var lh=t.closest?t.closest("[data-lhead]"):null;
+ if(lh){var card=lh.closest(".lesson");if(card)card.classList.toggle("open");return}
+ var ld=t.closest?t.closest("[data-ldone]"):null;
+ if(ld){var li=+ld.getAttribute("data-ldone"),lx=state.lessonsDone.indexOf(li);
+  if(lx>=0)state.lessonsDone.splice(lx,1);else state.lessonsDone.push(li);
+  save();renderLessons();return}
+ var tl=t.closest?t.closest("[data-tool]"):null;
+ if(tl){tool=tl.getAttribute("data-tool");$$("#toolGrid .tool").forEach(function(b){b.classList.toggle("on",b===tl)});return}
+ var sw=t.closest?t.closest("[data-color]"):null;
+ if(sw){color=sw.getAttribute("data-color");$$("#swatches .swatch").forEach(function(b){b.classList.toggle("on",b===sw)});
+  if(tool==="eraser"){tool="pencil";$$("#toolGrid .tool").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tool")==="pencil")})}return}
+ var mn=t.closest?t.closest("[data-mins]"):null;
+ if(mn){timerMins=+mn.getAttribute("data-mins");stopTimer();timerLeft=timerMins*60;showTimer();
+  $$("[data-mins]").forEach(function(b){b.classList.toggle("on",b===mn)});return}
+ var gf=t.closest?t.closest("[data-gfilter]"):null;
+ if(gf){gFilter=gf.getAttribute("data-gfilter");$$("[data-gfilter]").forEach(function(b){b.classList.toggle("on",b===gf)});renderGallery();return}
+ var gs=t.closest?t.closest("[data-gstar]"):null;
+ if(gs){state.gallery.forEach(function(g){if(g.id===gs.getAttribute("data-gstar"))g.star=!g.star});save();renderGallery();return}
+ var gd=t.closest?t.closest("[data-gdel]"):null;
+ if(gd){state.gallery=state.gallery.filter(function(g){return g.id!==gd.getAttribute("data-gdel")});save();renderAll();toast("Sketch deleted from this device.");return}
+ var gl=t.closest?t.closest("[data-gdl]"):null;
+ if(gl){var item=null;state.gallery.forEach(function(g){if(g.id===gl.getAttribute("data-gdl"))item=g});
+  if(item){var a=document.createElement("a");a.href=item.img;a.download="sketchkit-"+item.id+".png";document.body.appendChild(a);a.click();a.remove();toast("Sketch downloaded.")}return}
+});
+$("#shuffleBtn").addEventListener("click",function(){
+ var n;do{n=Math.floor(Math.random()*PROMPTS.length)}while(n===curPromptIdx());
+ state.promptIdx=n;state.promptDay=todayKey();save();renderPrompt();
+ toast("New prompt dealt. This one you keep.");
+});
+$("#donePromptBtn").addEventListener("click",function(){
+ var i=curPromptIdx(),ix=state.donePrompts.indexOf(i);
+ if(ix>=0)state.donePrompts.splice(ix,1);else state.donePrompts.push(i);
+ save();renderAll();toast(ix>=0?"Prompt un-marked.":"Prompt finished. That is the whole game.");
+});
+$("#drawThisBtn").addEventListener("click",function(){
+ var s=$("#padSection");if(s&&s.scrollIntoView)try{s.scrollIntoView({behavior:"smooth"})}catch(e){}
+ toast("Pad is ready — first line, light and fast.");
+});
+/* ---- log ---- */
+var draftMins=10;
+$("#minMinus").addEventListener("click",function(){draftMins=Math.max(5,draftMins-5);$("#minVal").textContent=draftMins});
