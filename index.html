@@ -656,3 +656,66 @@ $("#drawThisBtn").addEventListener("click",function(){
 /* ---- log ---- */
 var draftMins=10;
 $("#minMinus").addEventListener("click",function(){draftMins=Math.max(5,draftMins-5);$("#minVal").textContent=draftMins});
+$("#minPlus").addEventListener("click",function(){draftMins=Math.min(180,draftMins+5);$("#minVal").textContent=draftMins});
+$("#logBtn").addEventListener("click",function(){
+ state.log[todayKey()]=draftMins;save();renderAll();
+ toast(draftMins+" minutes logged for today. Streak: "+streak()+" day"+(streak()===1?"":"s")+".");
+});
+/* ---- footer ---- */
+$("#copyBtn").addEventListener("click",function(){
+ var txt="SketchKit summary\nStreak: "+streak()+" days\nSketches saved: "+state.gallery.length+"\nMinutes practised: "+totalMins()+"\nPrompts finished: "+state.donePrompts.length+" of "+PROMPTS.length+"\nLessons practised: "+state.lessonsDone.length+" of 8\nToday's prompt: "+PROMPTS[curPromptIdx()][0];
+ function done(){toast("Summary copied — paste it anywhere.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){toast(txt)});
+ else toast(txt);
+});
+var eraseArm=false;
+$("#samplesBtn").addEventListener("click",function(){
+ var before=state.gallery.length;
+ state.gallery=state.gallery.filter(function(g){return !g.seed});
+ if(state.seeded){var t=todayKey(),keep={};if(state.log[t])keep[t]=state.log[t];state.log=keep;state.donePrompts=[];state.lessonsDone=[];state.drills.done=[];state.seeded=false}
+ save();renderAll();toast(before===state.gallery.length&&!state.seeded?"Sample data removed. Your own pages stay.":"Sample data removed. Your own pages stay.");
+});
+$("#eraseBtn").addEventListener("click",function(){
+ if(!eraseArm){eraseArm=true;this.textContent="Tap again to erase all";toast("This deletes every sketch and log on this device.");setTimeout(function(){eraseArm=false;$("#eraseBtn").textContent="Erase everything"},4000);return}
+ state={v:1,seeded:false,promptIdx:null,promptDay:null,donePrompts:[],drills:{day:todayKey(),done:[]},lessonsDone:[],gallery:[],log:{},seen:true};
+ save();strokes=[];redraw();renderAll();this.textContent="Erase everything";eraseArm=false;
+ toast("All erased. A brand-new sketchbook.");
+});
+/* ---- intro + coach ---- */
+(function(){
+ var title=$("#introTitle"),txt=title.textContent;title.innerHTML="";
+ txt.split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(i*0.09)+"s";title.appendChild(s)});
+ var intro=$("#intro"),quick=!!state.seen;
+ if(quick){var bar=$("#introBar i");if(bar)bar.style.animationDuration="1s"}
+ var gone=false;
+ function dismiss(){if(gone)return;gone=true;intro.classList.add("gone");
+  setTimeout(function(){intro.style.display="none";if(!state.seen)showCoach()},650)}
+ intro.addEventListener("click",dismiss);
+ intro.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")dismiss()});
+ setTimeout(dismiss,quick?1100:4000);
+})();
+var COACH=[
+["One prompt a day","SketchKit deals you a single drawing prompt every morning. Shuffle once if you must — then commit and draw it badly if needed."],
+["Draw right on the page","The sketch pad works with finger, mouse or stylus. Set the 5-minute timer, chase the prompt, and save the page to your gallery before judging it."],
+["Small minutes, kept pages","Warm up with drills, work through eight short lessons, and log your minutes. Your streak and gallery stay only on this device."]
+];
+var coachI=0;
+function showCoach(){coachI=0;paintCoach();$("#coach").classList.add("show")}
+function paintCoach(){
+ $("#coachTitle").textContent=COACH[coachI][0];
+ $("#coachText").textContent=COACH[coachI][1];
+ $("#coachDots").innerHTML=COACH.map(function(_,i){return '<i class="'+(i===coachI?"on":"")+'"></i>'}).join("");
+ $("#coachNext").textContent=coachI===COACH.length-1?"Start drawing":"Next";
+}
+function endCoach(){state.seen=true;save();$("#coach").classList.remove("show")}
+$("#coachNext").addEventListener("click",function(){if(coachI<COACH.length-1){coachI++;paintCoach()}else endCoach()});
+$("#coachSkip").addEventListener("click",endCoach);
+/* reveal on scroll */
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.08});
+ $$(".reveal").forEach(function(el){io.observe(el)});
+}else $$(".reveal").forEach(function(el){el.classList.add("in")});
+renderAll();redraw();showTimer();
+</script>
+</body>
+</html>
