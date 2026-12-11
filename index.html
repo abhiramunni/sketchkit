@@ -469,3 +469,66 @@ function renderGallery(){
  }).join("");
  $("#galleryEmpty").style.display=items.length?"none":"block";
 }
+function renderGuides(){
+ $("#guideGrid").innerHTML=GUIDES.map(function(g){return '<article class="card guide"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+"</p></article>"}).join("");
+}
+function renderLog(){
+ var t=todayKey(),keys=[];
+ for(var i=6;i>=0;i--)keys.push(addDays(t,-i));
+ var weekTotal=keys.reduce(function(a,k){return a+(state.log[k]||0)},0);
+ var active=keys.filter(function(k){return state.log[k]>0}).length;
+ $("#weekNote").textContent="This week: "+weekTotal+" minutes across "+active+" of 7 days. "+(active>=5?"That is a real habit forming.":active>=3?"Good rhythm — one more day makes it a streak to protect.":"Start with 10 minutes today; the chart will follow.");
+ $("#logVerdict").textContent=state.log[t]?"Today so far: "+state.log[t]+" minutes logged. Saving again replaces today's total.":"Nothing logged today yet. Even 5 minutes keeps the streak alive.";
+ var rows=Object.keys(state.log).sort().reverse().slice(0,6);
+ $("#logRows").innerHTML=rows.map(function(k){return '<div class="logRow"><span>'+fmtDate(k)+(k===t?" (today)":"")+'</span><b>'+state.log[k]+" min</b></div>"}).join("")||'<p class="helper">No practice logged yet.</p>';
+ drawChart(keys);
+}
+function drawChart(keys){
+ var c=$("#weekChart");if(!c)return;var ctx=null;try{ctx=c.getContext("2d")}catch(e){}
+ if(!ctx)return;
+ var W=c.width,H=c.height,max=30;
+ keys.forEach(function(k){max=Math.max(max,state.log[k]||0)});
+ ctx.clearRect(0,0,W,H);
+ var base=H-44,top=26,bw=52,gap=(W-40-7*bw)/6;
+ var goalY=base-(10/max)*(base-top);
+ ctx.strokeStyle="#b4532a";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(16,goalY);ctx.lineTo(W-16,goalY);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#8f3a1e";ctx.font="600 15px Inter";ctx.fillText("10 min goal",W-118,goalY-8);
+ keys.forEach(function(k,i){
+  var v=state.log[k]||0,x=20+i*(bw+gap),h=v?(v/max)*(base-top):4;
+  var grad=ctx.createLinearGradient(0,base-h,0,base);grad.addColorStop(0,"#e8a33d");grad.addColorStop(1,"#b4532a");
+  ctx.fillStyle=v?grad:"#e2d0b4";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,base-h,bw,h,9);else ctx.rect(x,base-h,bw,h);
+  ctx.fill();
+  ctx.fillStyle="#2b1a10";ctx.font="700 16px Inter";ctx.textAlign="center";
+  ctx.fillText(v?String(v):"0",x+bw/2,base-h-9);
+  ctx.fillStyle="#5c4633";ctx.font="600 14px Inter";
+  ctx.fillText(fmtDate(k).split(",")[0],x+bw/2,base+24);
+  ctx.textAlign="left";
+ });
+}
+function renderAll(){renderStats();renderPrompt();renderDrills();renderLessons();renderGallery();renderGuides();renderLog()}
+
+/* ---- sketch pad ---- */
+var pad=$("#pad"),pctx=null;try{pctx=pad.getContext("2d")}catch(e){}
+var tool="pencil",color=COLORS[0],drawing=false,last=null,strokes=[],gridOn=false;
+function padBg(){
+ if(!pctx)return;
+ pctx.save();pctx.globalCompositeOperation="source-over";
+ pctx.fillStyle="#fffdf7";pctx.fillRect(0,0,pad.width,pad.height);
+ if(gridOn){pctx.strokeStyle="rgba(169,113,46,.22)";pctx.lineWidth=1;
+  for(var x=50;x<pad.width;x+=50){pctx.beginPath();pctx.moveTo(x,0);pctx.lineTo(x,pad.height);pctx.stroke()}
+  for(var y=50;y<pad.height;y+=50){pctx.beginPath();pctx.moveTo(0,y);pctx.lineTo(pad.width,y);pctx.stroke()}}
+ pctx.restore();
+}
+function redraw(){
+ $("#strokeNote").textContent=strokes.length+" stroke"+(strokes.length===1?"":"s")+" on this page."+(strokes.length?" Looking like a sketch already. Save it before you judge it.":" The first line is the hardest — make it light and fast.");
+ padBg();if(!pctx)return;
+ strokes.forEach(function(s){
+  pctx.save();pctx.lineCap="round";pctx.lineJoin="round";
+  pctx.strokeStyle=s.color;pctx.lineWidth=s.size;
+  pctx.globalAlpha=s.tool==="pencil"?.72:1;
+  if(s.tool==="eraser"){pctx.strokeStyle="#fffdf7";pctx.globalAlpha=1}
+  pctx.beginPath();
+  s.pts.forEach(function(pt,i){if(i===0)pctx.moveTo(pt[0],pt[1]);else pctx.lineTo(pt[0],pt[1])});
+  if(s.pts.length===1)pctx.lineTo(s.pts[0][0]+.1,s.pts[0][1]+.1);
