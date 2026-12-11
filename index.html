@@ -192,3 +192,64 @@ footer{border-top:1px solid var(--line);padding:34px 0 48px;margin-top:30px;colo
 <div class="heroBtns"><a href="#padSection"><button class="btn gold">Start today's sketch</button></a><a href="#today"><button class="btn ghost">See today's prompt</button></a></div>
 <div class="stats">
 <div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
+<div class="stat"><b id="stSaved">0</b><span>sketches saved</span></div>
+<div class="stat"><b id="stMins">0</b><span>minutes practised</span></div>
+<div class="stat"><b id="stPrompts">0</b><span>prompts finished</span></div>
+</div>
+</div>
+<figure class="heroPhoto"><span class="tape"></span><img src="sketchkit-hero.webp" alt="Open sketchbook with pencil drawings of a street and a coffee cup" onerror="this.style.display='none'"><figcaption>Slow lines. Honest pages.</figcaption></figure>
+</div>
+
+<section id="today" class="reveal">
+<div class="secHead"><div><div class="eyebrow">Today's page</div><h2>One prompt. No overthinking.</h2></div><p class="helper" style="max-width:38ch">The prompt changes every day. Shuffle if it truly does not speak to you — then commit.</p></div>
+<div class="spread">
+<div class="page left">
+<div class="eyebrow" id="promptDate">Today</div>
+<div class="promptBig" id="promptText">Loading your prompt…</div>
+<p class="helper" id="promptHint"></p>
+<div class="pillRow"><span class="pill" id="promptCat"></span><span class="pill" id="promptLevel"></span><span class="pill" id="promptTime"></span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn gold" id="drawThisBtn">Draw this now</button>
+<button class="btn ghost" id="shuffleBtn">Shuffle prompt</button>
+<button class="btn ghost" id="donePromptBtn">Mark done</button>
+</div>
+<p class="helper" style="margin-top:16px" id="promptNote">Tip: ugly first lines are allowed. Every good sketch starts as a bad one.</p>
+</div>
+<div class="page right">
+<div class="eyebrow">Prompt deck</div>
+<h3 class="serif" style="font-size:24px;margin:8px 0 4px">Pick by mood</h3>
+<p class="helper">Tap any card to make it today's prompt. Finished prompts get crossed out.</p>
+<div class="pillRow" id="catChips"></div>
+<div class="deck" id="deck"></div>
+</div>
+</div>
+</section>
+
+<section id="padSection" class="reveal">
+<div class="secHead"><div><div class="eyebrow">The sketch pad</div><h2>Draw right here.</h2></div><p class="helper" style="max-width:38ch">Finger, mouse or stylus. Set a timer, chase the prompt, then save it to your gallery.</p></div>
+<div class="padWrap">
+<aside class="card toolbar">
+<h3 class="serif">Tools</h3>
+<div><span class="lab">Instrument</span><div class="toolGrid" id="toolGrid">
+<button class="tool on" data-tool="pencil">Pencil</button>
+<button class="tool" data-tool="ink">Ink pen</button>
+<button class="tool" data-tool="brush">Brush</button>
+<button class="tool" data-tool="eraser">Eraser</button>
+</div></div>
+<div><span class="lab">Colour</span><div class="swatches" id="swatches"></div></div>
+<div><label class="lab" for="sizeRange">Line size · <span id="sizeVal">3</span></label><input type="range" id="sizeRange" min="1" max="18" value="3"></div>
+<div><span class="lab">Challenge timer</span>
+<div id="timerFace">05:00</div>
+<div class="timerRow">
+<button class="chip" data-mins="2">2 min</button><button class="chip on" data-mins="5">5 min</button><button class="chip" data-mins="10">10 min</button>
+</div>
+<div class="timerRow" style="margin-top:10px"><button class="btn small gold" id="timerBtn">Start timer</button><button class="btn small ghost" id="timerReset">Reset</button></div>
+<p class="helper" id="timerNote">Short timers beat perfection. When it ends, stop and save.</p></div>
+<div class="timerRow"><button class="chip" id="gridBtn">Grid: off</button><button class="chip" id="undoBtn">Undo stroke</button></div>
+</aside>
+<div>
+<div class="paperSheet"><canvas id="pad" width="1000" height="750" aria-label="Drawing canvas"></canvas></div>
+<div class="padBtns">
+<input id="padTitle" type="text" placeholder="Title for this sketch…" maxlength="60">
+<button class="btn gold" id="saveSketchBtn">Save to gallery</button>
+<button class="btn ghost" id="downloadBtn">Download PNG</button>
