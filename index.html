@@ -532,3 +532,73 @@ function redraw(){
   pctx.beginPath();
   s.pts.forEach(function(pt,i){if(i===0)pctx.moveTo(pt[0],pt[1]);else pctx.lineTo(pt[0],pt[1])});
   if(s.pts.length===1)pctx.lineTo(s.pts[0][0]+.1,s.pts[0][1]+.1);
+  pctx.stroke();pctx.restore();
+ });
+}
+function padPos(e){
+ var r=pad.getBoundingClientRect();
+ return [ (e.clientX-r.left)*(pad.width/r.width), (e.clientY-r.top)*(pad.height/r.height) ];
+}
+function toolSize(){
+ var base=+$("#sizeRange").value;
+ if(tool==="ink")return Math.max(1.5,base*.8);
+ if(tool==="brush")return base*2.6;
+ if(tool==="eraser")return base*4;
+ return base;
+}
+pad.addEventListener("pointerdown",function(e){
+ e.preventDefault();drawing=true;last=padPos(e);
+ strokes.push({tool:tool,color:color,size:toolSize(),pts:[last]});
+ try{pad.setPointerCapture(e.pointerId)}catch(err){}
+ redraw();
+});
+pad.addEventListener("pointermove",function(e){
+ if(!drawing)return;e.preventDefault();
+ var p=padPos(e);strokes[strokes.length-1].pts.push(p);last=p;redraw();
+});
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){pad.addEventListener(ev,function(){drawing=false})});
+$("#swatches").innerHTML=COLORS.map(function(c,i){return '<button class="swatch'+(i===0?" on":"")+'" data-color="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>'}).join("");
+$("#sizeRange").addEventListener("input",function(){$("#sizeVal").textContent=this.value});
+$("#gridBtn").addEventListener("click",function(){gridOn=!gridOn;this.textContent="Grid: "+(gridOn?"on":"off");this.classList.toggle("on",gridOn);redraw()});
+$("#undoBtn").addEventListener("click",function(){if(strokes.length){strokes.pop();redraw();toast("Last stroke removed.")}else toast("Nothing to undo yet.")});
+$("#clearBtn").addEventListener("click",function(){
+ if(!strokes.length){toast("The page is already blank.");return}
+ strokes=[];redraw();toast("Fresh page. The old sketch was not saved.");
+});
+function padDataURL(){
+ try{return pad.toDataURL("image/png")}catch(e){return seedSVG("cup")}
+}
+$("#saveSketchBtn").addEventListener("click",function(){
+ if(!strokes.length){toast("Draw at least one line first — even a wobbly one.");return}
+ var p=PROMPTS[curPromptIdx()];
+ var title=$("#padTitle").value.trim()||p[0];
+ state.gallery.unshift({id:"g"+Date.now(),title:title,prompt:p[0],date:todayKey(),img:padDataURL(),star:false});
+ var i=curPromptIdx();
+ if(state.donePrompts.indexOf(i)<0)state.donePrompts.push(i);
+ if(!state.log[todayKey()])state.log[todayKey()]=Math.max(5,timerMins);
+ save();renderAll();toast("Saved to your gallery. Page kept, judgement postponed.");
+ var g=$("#gallery");if(g&&g.scrollIntoView)try{g.scrollIntoView({behavior:"smooth"})}catch(e){}
+});
+$("#downloadBtn").addEventListener("click",function(){
+ if(!strokes.length){toast("Draw something first, then download it.");return}
+ var a=document.createElement("a");a.href=padDataURL();a.download="sketchkit-"+todayKey()+".png";
+ document.body.appendChild(a);a.click();a.remove();toast("PNG downloaded.");
+});
+</script>
+<script>
+"use strict";
+/* ---- timer ---- */
+var timerMins=5,timerLeft=300,timerInt=null,timerRunning=false;
+function fmtTimer(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function showTimer(){$("#timerFace").textContent=fmtTimer(timerLeft)}
+function stopTimer(){$("#timerBtn").textContent="Start timer";timerRunning=false;if(timerInt)clearInterval(timerInt);timerInt=null}
+$("#timerBtn").addEventListener("click",function(){
+ if(timerRunning){stopTimer();$("#timerNote").textContent="Paused at "+fmtTimer(timerLeft)+". Breathe, look, continue.";return}
+ if(timerLeft<=0)timerLeft=timerMins*60;
+ timerRunning=true;this.textContent="Pause";
+ $("#timerNote").textContent="Timer running — draw fast, judge later.";
+ timerInt=setInterval(function(){
+  timerLeft--;showTimer();
+  if(timerLeft<=0){stopTimer();timerLeft=0;showTimer();$("#timerNote").textContent="Time. Pencils down — save this page exactly as it is.";toast("Timer done. Save the page as it is.");timerLeft=timerMins*60;setTimeout(showTimer,4000)}
+ },1000);
+});
