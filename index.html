@@ -253,3 +253,57 @@ footer{border-top:1px solid var(--line);padding:34px 0 48px;margin-top:30px;colo
 <input id="padTitle" type="text" placeholder="Title for this sketch…" maxlength="60">
 <button class="btn gold" id="saveSketchBtn">Save to gallery</button>
 <button class="btn ghost" id="downloadBtn">Download PNG</button>
+<button class="btn ghost" id="clearBtn">Clear page</button>
+</div>
+<p class="helper" style="margin-top:10px" id="strokeNote">0 strokes on this page. The first line is the hardest — make it light and fast.</p>
+</div>
+</div>
+</section>
+
+<section id="drills" class="reveal">
+<div class="secHead"><div><div class="eyebrow">Warm-ups</div><h2>Five-minute drills.</h2></div><div class="ringWrap"><svg class="ring" width="74" height="74" viewBox="0 0 74 74"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a33d"/><stop offset="1" stop-color="#b4532a"/></linearGradient></defs><circle class="bgc" cx="37" cy="37" r="31"></circle><circle class="fgc" id="drillRing" cx="37" cy="37" r="31" stroke-dasharray="195" stroke-dashoffset="195"></circle></svg><div><b class="serif" style="font-size:22px" id="drillCount">0 of 6</b><div class="helper">drills done today</div></div></div></div>
+<div class="grid3" id="drillGrid"></div>
+</section>
+
+<section id="lessons" class="reveal">
+<div class="secHead"><div><div class="eyebrow">The path</div><h2>Eight small lessons.</h2></div><p class="helper" id="lessonNote" style="max-width:38ch"></p></div>
+<div class="lessons" id="lessonGrid"></div>
+</section>
+
+<div class="photoBand reveal"><img src="sketchkit-flatlay.webp" alt="Sketchbook studies of hands, leaves and a house" onerror="this.style.display='none'"><div class="cap"><div class="eyebrow" style="color:#f0c987">The quiet rule</div><h3>Fill the page, not the bin.</h3><p>Keep every attempt. Looking back at week one is the best proof you are improving.</p></div></div>
+
+<section id="gallery" class="reveal">
+<div class="secHead"><div><div class="eyebrow">Your gallery</div><h2>Pages you kept.</h2></div><p class="helper" style="max-width:38ch">Saved sketches live only on this device. Star the ones you are proud of.</p></div>
+<div class="pillRow"><button class="chip on" data-gfilter="all">All sketches</button><button class="chip" data-gfilter="star">Starred only</button></div>
+<div class="gallery" id="galleryGrid"></div>
+<div class="empty" id="galleryEmpty" style="display:none"><h3 class="serif" style="font-size:24px;margin-bottom:8px">No pages yet.</h3><p>Draw anything above — even a wobbly cup — and save it. Page one is the bravest.</p></div>
+</section>
+
+<section id="log" class="reveal">
+<div class="secHead"><div><div class="eyebrow">Practice log</div><h2>Minutes add up.</h2></div><p class="helper" style="max-width:38ch">Ten honest minutes a day beats a three-hour Sunday once a month.</p></div>
+<div class="logGrid">
+<div class="card logCard">
+<h3 class="serif" style="font-size:23px">Log today's practice</h3>
+<p class="helper">Drew on paper instead? It still counts. Add those minutes here.</p>
+<div class="stepper"><button id="minMinus" aria-label="Less minutes">−</button><b><span id="minVal">10</span> min</b><button id="minPlus" aria-label="More minutes">+</button></div>
+<button class="btn gold" id="logBtn">Save today's minutes</button>
+<p class="helper" style="margin-top:12px" id="logVerdict"></p>
+<div class="logRows" id="logRows"></div>
+</div>
+<div class="card logCard">
+<h3 class="serif" style="font-size:23px">Your last 7 days</h3>
+<p class="helper">Gold bars are practice days. The dashed line is a gentle 10-minute goal.</p>
+<canvas id="weekChart" width="640" height="340"></canvas>
+<p class="helper" id="weekNote"></p>
+</div>
+</div>
+</section>
+
+<section class="reveal">
+<div class="secHead"><div><div class="eyebrow">Plain-language guides</div><h2>Things every sketcher learns.</h2></div></div>
+<div class="guides" id="guideGrid"></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<div class="footRow"><div><b class="serif" style="font-size:20px;color:var(--ink)">SketchKit</b><div>Everything stays on your device — no account, no cloud, no audience.</div></div>
