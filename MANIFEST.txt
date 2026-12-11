@@ -1,0 +1,11 @@
+SketchKit — file manifest
+index.html            the whole app (single file)
+sketchkit-hero.webp   hero photo (AI-generated)
+sketchkit-flatlay.webp flat-lay photo (AI-generated)
+favicon.svg           pencil favicon
+qa-test.js            headless QA suite (50 assertions)
+README.md             this project, explained
+LICENSE               MIT
+404.html              blank-page fallback
+robots.txt            allow all
+.nojekyll             serve files as-is on GitHub Pages
