@@ -307,3 +307,41 @@ footer{border-top:1px solid var(--line);padding:34px 0 48px;margin-top:30px;colo
 
 <footer><div class="wrap">
 <div class="footRow"><div><b class="serif" style="font-size:20px;color:var(--ink)">SketchKit</b><div>Everything stays on your device — no account, no cloud, no audience.</div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small ghost" id="copyBtn">Copy my summary</button><button class="btn small ghost" id="samplesBtn">Remove sample data</button><button class="btn small ghost" id="eraseBtn">Erase everything</button></div></div>
+</div></footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour"><div class="coachCard">
+<div class="eyebrow">30-second tour</div><h3 id="coachTitle"></h3><p class="helper" id="coachText"></p>
+<div class="dots" id="coachDots"></div>
+<div style="display:flex;gap:10px;justify-content:space-between"><button class="btn ghost small" id="coachSkip">Skip tour</button><button class="btn gold small" id="coachNext">Next</button></div>
+</div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(key,n){var p=key.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return todayKey(d)}
+function fmtDate(key){var p=key.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+
+var PROMPTS=[
+["Draw the cup nearest to you, steam and all","Objects","Easy","5 min","Look for the ellipse of the rim first — it is never a circle from where you sit."],
+["Your own hand, holding a pencil","People","Medium","10 min","Draw the big shapes of the fingers before any fingernails."],
+["The view from your window, badly on purpose","Places","Easy","5 min","Badly on purpose kills the fear. Big shapes only, no details."],
+["A street corner with one auto-rickshaw","Places","Medium","10 min","Ground line first, then buildings, then the auto as a simple box with wheels."],
+["Three leaves, each a different shape","Nature","Easy","5 min","Draw the centre vein first, then let the leaf grow around it."],
+["A sleeping cat, real or imagined","Animals","Easy","5 min","One long curve for the back does most of the work."],
+["Your shoes, exactly as they landed","Objects","Easy","5 min","Do not tidy them. The mess is the interesting part."],
+["A face in profile, looking left","People","Hard","10 min","Forehead, nose, lips, chin — four landmarks, one brave line."],
+["Rain on a window, city behind it","Places","Medium","10 min","Draw the droplets as tiny lenses with one bright dot each."],
+["A bicycle leaning on a wall","Objects","Hard","15 min","Two circles and a triangle frame. Measure the wheel gap with your pencil."],
+["The oldest tree you know","Nature","Medium","10 min","Branches split like rivers — thick to thin, never the reverse."],
+["A dog mid-run, four legs flying","Animals","Medium","5 min","Gesture first: one swooping line for the spine, legs after."],
+["Your kitchen shelf, jars and all","Objects","Medium","10 min","Count the jars before you draw. Counting is half of seeing."],
+["A bus stop with two waiting strangers","Places","Hard","15 min","People are just coats and posture at this distance. Keep faces blank."],
+["Hands washing under a tap","People","Hard","10 min","Water is drawn by what it bends, not by blue lines."],
+["A monsoon cloud over rooftops","Nature","Easy","5 min","Shade the belly of the cloud darkest; leave the top white."],
+["An elephant, gentle and huge","Animals","Medium","10 min","Start with a big oval body. The trunk is one tapering curve."],
